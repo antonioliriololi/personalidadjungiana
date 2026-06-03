@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test de Personalidad Jung — 16 Tipos</title>
+<style>
+  :root {
+    --gold: #C9973A;
+    --gold-light: #f5eddb;
+    --hero-bg: #2d3a4a;
+    --bg: #ffffff;
+    --bg2: #f5f4f0;
+    --text: #1a1a1a;
+    --text2: #666660;
+    --text3: #999;
+    --border: rgba(0,0,0,0.11);
+    --border2: rgba(0,0,0,0.2);
+    --radius: 10px;
+    --radius-lg: 14px;
+    --bar-filled: #2d3a4a;
+    --bar-empty: #ddd;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg2); color: var(--text); min-height: 100vh; padding: 2rem 1rem 4rem; }
+  #wrapper { max-width: 680px; margin: 0 auto; }
+  .header { margin-bottom: 2rem; }
+  .header-badge { display: inline-block; background: var(--gold-light); color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; padding: 4px 12px; border-radius: 99px; margin-bottom: 12px; }
+  .header h1 { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+  .header p { font-size: 14px; color: var(--text2); line-height: 1.6; max-width: 520px; }
+  .stats-row { display: flex; gap: 20px; margin-top: 16px; flex-wrap: wrap; }
+  .stat { font-size: 13px; color: var(--text2); }
+  .stat strong { color: var(--gold); font-weight: 700; }
+  .progress-wrap { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 16px 20px; margin-bottom: 1.5rem; position: sticky; top: 12px; z-index: 10; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .progress-top span { font-size: 13px; color: var(--text2); }
+  .progress-top strong { font-size: 13px; font-weight: 600; }
+  .progress-bar-bg { height: 7px; background: var(--bg2); border-radius: 99px; overflow: hidden; border: 0.5px solid var(--border); }
+  .progress-bar-fill { height: 100%; background: var(--gold); border-radius: 99px; transition: width 0.35s ease; }
+  .q-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 10px; transition: border-color 0.15s; }
+  .q-card:hover { border-color: var(--border2); }
+  .q-card.answered { border-color: rgba(201,151,58,0.4); }
+  .q-num { font-size: 10px; font-weight: 700; letter-spacing: 0.09em; color: var(--text3); text-transform: uppercase; margin-bottom: 7px; }
+  .q-text { font-size: 15px; color: var(--text); margin-bottom: 14px; line-height: 1.5; font-weight: 500; }
+  .options { display: flex; gap: 8px; flex-wrap: wrap; }
+  .opt-btn { flex: 1; min-width: 120px; padding: 10px 14px; font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: transparent; color: var(--text2); cursor: pointer; transition: all 0.14s; text-align: center; font-family: inherit; line-height: 1.4; }
+  .opt-btn:hover { background: var(--bg2); color: var(--text); }
+  .opt-btn.selected { background: var(--gold-light); color: #7a5a10; border-color: var(--gold); font-weight: 600; }
+  .submit-area { text-align: center; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 0.5px solid var(--border); }
+  .submit-btn { background: var(--gold); color: #fff; border: none; padding: 14px 48px; border-radius: var(--radius); font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; transition: opacity 0.2s, transform 0.1s; }
+  .submit-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .submit-btn:not(:disabled):hover { opacity: 0.88; }
+  .submit-btn:not(:disabled):active { transform: scale(0.98); }
+  .warning { font-size: 13px; color: #c0392b; margin-top: 12px; }
+  #results { display: none; }
+  .r-hero { background: var(--hero-bg); border-radius: var(--radius-lg); padding: 2.5rem 2rem 2rem; text-align: center; margin-bottom: 14px; }
+  .r-hero-icon { font-size: 42px; margin-bottom: 12px; }
+  .r-hero-supertitle { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .r-hero-type { font-size: 76px; font-weight: 900; color: #fff; letter-spacing: 0.05em; line-height: 1; margin-bottom: 8px; }
+  .r-hero-name { font-size: 18px; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+  .r-hero-dims { font-size: 14px; color: rgba(255,255,255,0.55); font-style: italic; }
+  .r-meaning { background: var(--gold-light); border-left: 4px solid var(--gold); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; padding: 22px 24px; margin-bottom: 14px; }
+  .r-meaning-label { font-size: 10px; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .r-meaning h3 { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+  .r-meaning p { font-size: 14px; color: var(--text); line-height: 1.8; }
+  .r-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .r-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; }
+  .r-card-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 7px; }
+  .r-card-title span { font-size: 18px; }
+  .tags-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+  .tag { border: 1px solid var(--border2); border-radius: 99px; padding: 5px 13px; font-size: 12px; font-weight: 500; color: var(--text); background: var(--bg2); }
+  .r-scores { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 22px 24px; margin-bottom: 14px; }
+  .r-scores-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+  .score-row { margin-bottom: 18px; }
+  .score-row:last-child { margin-bottom: 0; }
+  .score-labels { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .score-label-left { font-size: 13px; font-weight: 600; color: var(--text); }
+  .score-clarity { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--gold); }
+  .score-label-right { font-size: 12px; color: var(--text3); }
+  .score-bar-bg { height: 8px; background: var(--bar-empty); border-radius: 99px; overflow: hidden; }
+  .score-bar-fill { height: 100%; background: var(--bar-filled); border-radius: 99px; transition: width 0.7s ease; }
+  .r-dims-explain { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 20px 24px; margin-bottom: 16px; }
+  .r-dims-explain h3 { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin-bottom: 16px; }
+  .dim-exp-row { display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-start; }
+  .dim-exp-row:last-child { margin-bottom: 0; }
+  .dim-exp-letter { background: var(--hero-bg); color: #fff; font-size: 13px; font-weight: 700; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .dim-exp-text { font-size: 13px; color: var(--text2); line-height: 1.55; }
+  .dim-exp-text strong { color: var(--text); }
+  .restart-btn { display: block; margin: 0 auto; background: transparent; border: 1px solid var(--border2); color: var(--text); padding: 11px 32px; border-radius: var(--radius); font-size: 14px; cursor: pointer; font-family: inherit; font-weight: 500; transition: background 0.15s; }
+  .restart-btn:hover { background: var(--bg2); }
+  @media (max-width: 500px) {
+    .header h1 { font-size: 22px; }
+    .r-hero-type { font-size: 56px; }
+    .r-two-col { grid-template-columns: 1fr; }
+    .options { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div id="wrapper">
+  <div class="header" id="mainHeader">
+    <div class="header-badge">Psicología Jungiana</div>
+    <h1>Test de los 16 Tipos de Personalidad</h1>
+    <p>Descubre cómo piensas, tomas decisiones y te relacionas con los demás — basado en la teoría de Carl Jung. Responde con tu primer instinto: no hay respuestas correctas ni incorrectas.</p>
+    <div class="stats-row">
+      <div class="stat"><strong>77</strong> preguntas</div>
+      <div class="stat"><strong>~5</strong> minutos</div>
+      <div class="stat"><strong>16</strong> tipos posibles</div>
+      <div class="stat"><strong>100%</strong> gratuito</div>
+    </div>
+  </div>
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-top"><span>Progreso</span><strong id="progressText">0 de 77 respondidas</strong></div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+  </div>
+  <div id="questions"></div>
+  <div class="submit-area" id="submitArea">
+    <button class="submit-btn" id="submitBtn" onclick="submitTest()" disabled>Ver mis resultados →</button>
+    <div class="warning" id="warnMsg" style="display:none">⚠ Responde todas las preguntas antes de continuar.</div>
+  </div>
+  <div id="results"></div>
+</div>
+<script>
+const questions=[
+  {t:"Es más un defecto ser demasiado",a:"entusiasta",b:"indiferente",va:"E",vb:"I"},
+  {t:"Te sientes más orgulloso/a de tu",a:"naturaleza práctica",b:"cualidades creativas",va:"S",vb:"N"},
+  {t:"Cuando decides, lo haces de forma",a:"deliberada",b:"apresurada",va:"J",vb:"P"},
+  {t:"Te influyes más por tus",a:"pensamientos",b:"sentimientos",va:"T",vb:"F"},
+  {t:"Te interesa más",a:"ensamblar cosas",b:"diseñar cosas",va:"S",vb:"N"},
+  {t:"En el trabajo, tu escritorio suele estar",a:"ordenado",b:"en desorden",va:"J",vb:"P"},
+  {t:"Prefieres vivir la vida de forma más",a:"prudente",b:"filosófica",va:"S",vb:"N"},
+  {t:"¿Qué es peor, tener proyectos",a:"sin terminar",b:"terminados antes de tiempo",va:"J",vb:"P"},
+  {t:"Sientes que es peor ser",a:"reservado/a",b:"demasiado extrovertido/a",va:"I",vb:"E"},
+  {t:"¿Prefieres que los asuntos queden",a:"decididos y resueltos",b:"sin decidir y en proceso",va:"J",vb:"P"},
+  {t:"Las personas visionarias suelen ser",a:"irritantes",b:"agradables",va:"S",vb:"N"},
+  {t:"Juzgas a las demás personas por",a:"reglas",b:"contexto",va:"T",vb:"F"},
+  {t:"Haces tareas rutinarias",a:"de la forma probada y conocida",b:"de una forma nueva",va:"S",vb:"N"},
+  {t:"Al tratar con otros, eres más",a:"distante",b:"cercano/a",va:"T",vb:"F"},
+  {t:"Preferirías que la gente fuera más",a:"sensata y práctica",b:"visionaria e imaginativa",va:"S",vb:"N"},
+  {t:"Crees que las reglas y normas son",a:"inamovibles",b:"simples guías flexibles",va:"J",vb:"P"},
+  {t:"Te guías más por",a:"datos y hechos",b:"ideas y principios",va:"S",vb:"N"},
+  {t:"Para eventos, prefieres que sean",a:"organizados con anticipación",b:"improvisados",va:"J",vb:"P"},
+  {t:"El sentido común es más bien una",a:"regla a seguir",b:"guía orientativa",va:"J",vb:"P"},
+  {t:"Prefieres personas que sean",a:"discriminadoras y selectivas",b:"creativas e imaginativas",va:"S",vb:"N"},
+  {t:"¿Qué te impresiona más: ser",a:"metódico/a",b:"adaptable",va:"J",vb:"P"},
+  {t:"Prefieres tener",a:"estructura y orden",b:"libertad y flexibilidad",va:"J",vb:"P"},
+  {t:"Te influyes más por",a:"argumentos lógicos",b:"historias emocionales",va:"T",vb:"F"},
+  {t:"En amistades, preferirías tener",a:"muchos conocidos (cantidad sobre profundidad)",b:"pocos amigos íntimos (profundidad sobre cantidad)",va:"E",vb:"I"},
+  {t:"Sueles ser más",a:"resuelto/a y decidido/a",b:"flexible y abierto/a",va:"J",vb:"P"},
+  {t:"Para el trabajo diario, preferirías",a:"hablar cara a cara con las personas",b:"enviar un correo electrónico",va:"E",vb:"I"},
+  {t:"Prefieres trabajo que sea",a:"constante y bien definido",b:"casual y abierto",va:"J",vb:"P"},
+  {t:"Te sientes más cómodo/a",a:"después de llegar a acuerdos",b:"antes de llegar a acuerdos",va:"J",vb:"P"},
+  {t:"Te describirías como más",a:"racional y práctico/a",b:"innovador/a e imaginativo/a",va:"S",vb:"N"},
+  {t:"Al hablar con un desconocido, hablas",a:"con facilidad y naturalidad",b:"con reserva y cautela",va:"E",vb:"I"},
+  {t:"En la vida diaria, esperas",a:"predecibilidad y rutina",b:"lo que sea que venga",va:"J",vb:"P"},
+  {t:"Cuando estás con otras personas",a:"tomas la iniciativa en las conversaciones",b:"esperas el momento oportuno para hablar",va:"E",vb:"I"},
+  {t:"Al juzgar una situación, ¿qué te resulta más cómodo?",a:"la lógica y el análisis",b:"los valores y el contexto humano",va:"T",vb:"F"},
+  {t:"Para recibir consejos, preferirías",a:"sugerencias directas y concretas",b:"insinuaciones sutiles",va:"T",vb:"F"},
+  {t:"Es mejor vivir con",a:"claridad de pensamiento",b:"fuerza de emoción",va:"T",vb:"F"},
+  {t:"En general, tiendes a ser más",a:"firme como una roca",b:"flexible y moldeable",va:"J",vb:"P"},
+  {t:"Para nuevos aparatos electrónicos, preferirías",a:"leer el manual de instrucciones",b:"probarlo directamente sin manual",va:"J",vb:"P"},
+  {t:"Es más importante ser",a:"inquebrantable en tus principios",b:"leal a las personas",va:"T",vb:"F"},
+  {t:"Cuanto más avanza una fiesta o reunión, más te sientes con",a:"más energía y ganas",b:"menos energía y con ganas de irte",va:"E",vb:"I"},
+  {t:"Quieres que las reuniones de trabajo sean más",a:"objetivas y basadas en datos",b:"subjetivas y basadas en personas",va:"T",vb:"F"},
+  {t:"En general, prefieres lo",a:"rutinario y conocido",b:"espontáneo y nuevo",va:"J",vb:"P"},
+  {t:"Para tomar decisiones, prefieres guiarte por",a:"requisitos y normas establecidas",b:"intuiciones y corazonadas",va:"S",vb:"N"},
+  {t:"Con amigos y compañeros de trabajo, estás",a:"al día en todo lo que ocurre",b:"a menudo desactualizado/a",va:"E",vb:"I"},
+  {t:"Preferirías ser más",a:"sistemático/a y metódico/a",b:"comprensivo/a y empático/a",va:"T",vb:"F"},
+  {t:"En cuanto a la puntualidad, eres más",a:"exacto/a y preciso/a",b:"aproximado/a y relajado/a",va:"J",vb:"P"},
+  {t:"¿Cuál es peor?",a:"ser demasiado tolerante",b:"ser demasiado exigente",va:"T",vb:"F"},
+  {t:"Los jóvenes de hoy no son suficientemente",a:"aplicados y disciplinados",b:"imaginativos y creativos",va:"S",vb:"N"},
+  {t:"Para la vida diaria, prefieres ser más",a:"deliberado/a y planificado/a",b:"despreocupado/a y espontáneo/a",va:"J",vb:"P"},
+  {t:"Al ir de compras, disfrutas más de",a:"comprar algo concreto",b:"curiosear sin objetivo fijo",va:"J",vb:"P"},
+  {t:"Con los demás, es más difícil",a:"ver su perspectiva",b:"aprovechar sus talentos",va:"T",vb:"F"},
+  {t:"¿Deben las personas dejar que las cosas ocurran por",a:"elección cuidadosa y deliberada",b:"azar y circunstancias",va:"J",vb:"P"},
+  {t:"Eres más",a:"sereno/a y ecuánime",b:"empático/a y sensible",va:"T",vb:"F"},
+  {t:"Te interesa más",a:"lo que sucedió (el pasado y los hechos)",b:"lo que podría suceder (el futuro y las posibilidades)",va:"S",vb:"N"},
+  {t:"En un evento social, interactúas con",a:"tantas personas como sea posible",b:"tan pocas personas como sea posible",va:"E",vb:"I"},
+  {t:"Sueles pensar primero en cómo son de",a:"útiles los demás",b:"diferentes los demás",va:"S",vb:"N"},
+  {t:"Las experiencias nuevas y variadas con otras personas",a:"te dan energía y te animan",b:"te agotan y te desgastan",va:"E",vb:"I"},
+  {t:"Prefieres que las lecciones o explicaciones sean más",a:"directas y concretas",b:"metafóricas y abstractas",va:"S",vb:"N"},
+  {t:"¿Qué valoras más en una persona?",a:"precisión y exactitud",b:"equidad y justicia",va:"T",vb:"F"},
+  {t:"Los datos y los hechos",a:"son útiles tal como son",b:"necesitan interpretarse antes de aplicarse",va:"S",vb:"N"},
+  {t:"Preferirías dar retroalimentación basada en",a:"hechos objetivos",b:"percepciones e impresiones",va:"T",vb:"F"},
+  {t:"En tu forma de ser, eres más",a:"pragmático/a y realista",b:"visionario/a e idealista",va:"S",vb:"N"},
+  {t:"Sueles ser más",a:"calculador/a y metódico/a",b:"fluido/a y espontáneo/a",va:"J",vb:"P"},
+  {t:"¿Qué es peor?",a:"soñar despierto sin actuar",b:"actuar sin reflexionar",va:"S",vb:"N"},
+  {t:"Te mueve más",a:"los fundamentos sólidos",b:"la pasión y la emoción",va:"T",vb:"F"},
+  {t:"Prefieres establecer metas basándote en",a:"hitos claros y medibles",b:"tu motivación actual",va:"J",vb:"P"},
+  {t:"Al escribir, los autores deben",a:"ceñirse a los datos y hechos",b:"enriquecer con ejemplos e ilustraciones",va:"S",vb:"N"},
+  {t:"En las conversaciones, te agrada más",a:"explorar y analizar todas las opciones",b:"llegar a un acuerdo concreto",va:"P",vb:"J"},
+  {t:"Para decisiones rápidas e impulsivas, te basas en",a:"experiencias y hechos pasados",b:"corazonadas e intuición",va:"S",vb:"N"},
+  {t:"Prefieres que las afirmaciones sean",a:"concretas y definitivas",b:"abiertas y negociables",va:"J",vb:"P"},
+  {t:"Es más admirable ser",a:"analítico/a y lógico/a",b:"apasionado/a y emotivo/a",va:"T",vb:"F"},
+  {t:"Es más importante ser",a:"sin ambigüedades y claro/a",b:"sin límites y abierto/a",va:"J",vb:"P"},
+  {t:"En general, eres más",a:"imparcial y neutral",b:"compasivo/a y empático/a",va:"T",vb:"F"},
+  {t:"Para gestionar proyectos, preferirías ser",a:"organizado/a y estructurado/a",b:"flexible y adaptable",va:"J",vb:"P"},
+  {t:"Antes de una llamada telefónica importante",a:"no planeas lo que vas a decir",b:"practicas mentalmente lo que vas a decir",va:"E",vb:"I"},
+  {t:"En las relaciones, las cosas deben estar",a:"abiertas a debate y negociación",b:"aceptadas tal como vienen",va:"P",vb:"J"},
+  {t:"¿Qué es peor?",a:"ser injusto/a",b:"ser demasiado duro/a",va:"T",vb:"F"},
+  {t:"Cuando suena el timbre de la puerta inesperadamente",a:"te animas y te alegras",b:"te incomoda y prefieres no abrir",va:"E",vb:"I"}
+];
+
+const typeProfiles={
+  ISTJ:{name:"El Organizador Fiable",dims:"Introversión · Sensorial · Pensamiento · Calificador",wired:"Cómo está configurado el ISTJ",desc:"Metódico, confiable y sumamente práctico. Prosperas siguiendo procesos claros y cumpliendo compromisos al pie de la letra. Amas los detalles rutinarios que otros pasan por alto, y te mantienes fiel a estándares lógicos y objetivos. Cuando algo necesita hacerse bien y a tiempo, todos acuden a ti.",strengths:["Responsabilidad","Fiabilidad","Meticulosidad","Paciencia","Organización"],careers:["Contador/a","Administrador/a","Auditor/a","Inspector/a","Gerente de operaciones"]},
+  ISFJ:{name:"El Guardián Leal",dims:"Introversión · Sensorial · Sentimiento · Calificador",wired:"Cómo está configurado el ISFJ",desc:"Cálido, concienzudo y siempre dispuesto a apoyar a quienes lo rodean. Eres extraordinariamente observador con las personas y sus necesidades, y trabajas con dedicación callada para que todo funcione bien. Tu lealtad y compromiso son tus sellos más reconocibles.",strengths:["Lealtad","Cuidado genuino","Organización","Confiabilidad","Discreción"],careers:["Enfermero/a","Trabajador/a social","Maestro/a","Administrador/a","Psicólogo/a"]},
+  INFJ:{name:"El Consejero Visionario",dims:"Introversión · Intuitivo · Sentimiento · Calificador",wired:"Cómo está configurado el INFJ",desc:"Percibes patrones ocultos en las personas y situaciones que otros no ven. Tu combinación de visión profunda y valores firmes te convierte en un guía natural. Actúas con integridad y te motiva dejar un impacto significativo en el mundo.",strengths:["Intuición profunda","Empatía","Visión","Integridad","Determinación"],careers:["Psicólogo/a","Escritor/a","Consejero/a","Investigador/a","Estratega social"]},
+  INTJ:{name:"El Arquitecto Estratégico",dims:"Introversión · Intuitivo · Pensamiento · Calificador",wired:"Cómo está configurado el INTJ",desc:"Mente analítica y visión de largo plazo: tu combinación es potente. Eres escéptico, independiente y muy exigente con la calidad. Conviertes ideas abstractas en planes concretos y ejecutables. Tienes poca tolerancia para la incompetencia y altísimos estándares.",strengths:["Pensamiento estratégico","Independencia","Análisis","Determinación","Visión"],careers:["Científico/a","Ingeniero/a","Estratega","Arquitecto/a","Director/a de TI"]},
+  ISTP:{name:"El Artesano Práctico",dims:"Introversión · Sensorial · Pensamiento · Perceptivo",wired:"Cómo está configurado el ISTP",desc:"Observador tranquilo y resolutivo. Analizas causa y efecto con frialdad y encuentras soluciones prácticas donde otros ven problemas insolubles. Eres eficiente, adaptable y muy hábil tanto con herramientas como con la lógica.",strengths:["Lógica","Adaptabilidad","Precisión técnica","Calma","Observación"],careers:["Mecánico/a","Piloto","Técnico/a","Cirujano/a","Analista de sistemas"]},
+  ISFP:{name:"El Compositor Sensible",dims:"Introversión · Sensorial · Sentimiento · Perceptivo",wired:"Cómo está configurado el ISFP",desc:"Tranquilo, amable y profundamente leal a tus valores. Eres muy sensible a la belleza y a la experiencia del momento presente. No te gusta el conflicto ni liderar desde el frente, pero das un apoyo genuino y silencioso a quienes te importan.",strengths:["Empatía","Creatividad artística","Flexibilidad","Lealtad","Sensibilidad"],careers:["Artista","Diseñador/a","Músico/a","Veterinario/a","Chef"]},
+  INFP:{name:"El Mediador Idealista",dims:"Introversión · Intuitivo · Sentimiento · Perceptivo",wired:"Cómo está configurado el INFP",desc:"Reflexivo, idealista y fiel a tus valores más profundos. Buscas coherencia entre tu vida interior y tu mundo externo. Tu empatía y creatividad son excepcionales. Te motiva contribuir a algo significativo.",strengths:["Idealismo","Creatividad","Empatía","Adaptabilidad","Pasión"],careers:["Escritor/a","Psicólogo/a","Artista","Educador/a","Trabajador/a social"]},
+  INTP:{name:"El Pensador Lógico",dims:"Introversión · Intuitivo · Pensamiento · Perceptivo",wired:"Cómo está configurado el INTP",desc:"Curioso, analítico y amante del conocimiento puro. Buscas explicaciones lógicas para todo y disfrutas las teorías complejas. Eres reservado pero sorprendentemente ingenioso. La interacción social te importa menos que resolver un problema fascinante.",strengths:["Lógica","Objetividad","Creatividad conceptual","Precisión","Análisis"],careers:["Matemático/a","Filósofo/a","Programador/a","Científico/a","Analista"]},
+  ESTP:{name:"El Promotor Dinámico",dims:"Extroversión · Sensorial · Pensamiento · Perceptivo",wired:"Cómo está configurado el ESTP",desc:"Ágil, práctico y orientado a resultados inmediatos. Vives en el presente y actúas con energía para resolver problemas concretos. Eres muy observador, directo y tolerante. Las teorías abstractas te aburren; prefieres la acción y los hechos.",strengths:["Energía","Pragmatismo","Observación","Directividad","Adaptación"],careers:["Emprendedor/a","Vendedor/a","Paramédico/a","Atleta profesional","Detective"]},
+  ESFP:{name:"El Animador Espontáneo",dims:"Extroversión · Sensorial · Sentimiento · Perceptivo",wired:"Cómo está configurado el ESFP",desc:"Entusiasta, sociable y generoso. Disfrutas enormemente de la gente, los momentos y las experiencias. Traes alegría y sentido práctico a todo lo que haces. Eres el primero en actuar y el último en quejarse.",strengths:["Sociabilidad","Espontaneidad","Entusiasmo","Generosidad","Practicidad"],careers:["Animador/a","Actor/Actriz","Maestro/a","Relaciones públicas","Vendedor/a"]},
+  ENFP:{name:"El Campeón Creativo",dims:"Extroversión · Intuitivo · Sentimiento · Perceptivo",wired:"Cómo está configurado el ENFP",desc:"Entusiasta, imaginativo y con un talento natural para inspirar a otros. Ves posibilidades donde otros ven obstáculos. Conectas ideas y personas con fluidez asombrosa. Tu energía y visión son contagiosas.",strengths:["Entusiasmo","Creatividad","Empatía","Visión","Carisma"],careers:["Emprendedor/a","Periodista","Consultor/a","Coach","Publicista"]},
+  ENTP:{name:"El Visionario Debatidor",dims:"Extroversión · Intuitivo · Pensamiento · Perceptivo",wired:"Cómo está configurado el ENTP",desc:"Ingenioso, curioso y con una mente que disfruta el debate intelectual. Eres rápido para ver todas las caras de un problema y amas desafiar ideas establecidas. Eres emprendedor y carismático.",strengths:["Ingenio","Pensamiento estratégico","Emprendimiento","Debate","Adaptación"],careers:["Emprendedor/a","Abogado/a","Consultor/a de innovación","Inventor/a","Periodista"]},
+  ESTJ:{name:"El Organizador Eficiente",dims:"Extroversión · Sensorial · Pensamiento · Calificador",wired:"Cómo está configurado el ESTJ",desc:"Rápido para actuar con decisiones prácticas y aplicables. Eres un organizador nato: prosperas cuando las cosas se hacen de manera eficiente. Amas los detalles rutinarios que otros ignoran, y te exiges a ti mismo y a los demás estándares claros, lógicos y objetivos. No te sorprende que todos acudan a ti cuando algo necesita hacerse de verdad.",strengths:["Organización","Confiabilidad","Decisión","Practicidad","Liderazgo"],careers:["Gerente","Oficial militar","Juez/a","Director/a financiero","Administrador/a"]},
+  ESFJ:{name:"El Proveedor Cálido",dims:"Extroversión · Sensorial · Sentimiento · Calificador",wired:"Cómo está configurado el ESFJ",desc:"Cálido, cooperativo y orientado a las personas. Trabajas activamente para crear armonía en tu entorno y te importa genuinamente el bienestar de todos. Eres el pegamento social de tu grupo.",strengths:["Calidez","Lealtad","Organización","Cooperación","Servicio"],careers:["Maestro/a","Enfermero/a","Gerente de RRHH","Relaciones públicas","Trabajador/a social"]},
+  ENFJ:{name:"El Maestro Inspirador",dims:"Extroversión · Intuitivo · Sentimiento · Calificador",wired:"Cómo está configurado el ENFJ",desc:"Carismático, empático y con una capacidad excepcional para motivar a otros hacia su mejor versión. Eres receptivo a las emociones y necesidades de las personas, y facilitas su crecimiento con naturalidad. Eres el líder que la gente quiere seguir.",strengths:["Carisma","Empatía","Organización","Inspiración","Visión"],careers:["Docente","Coach","Político/a","Director/a de RRHH","Psicólogo/a"]},
+  ENTJ:{name:"El Comandante Visionario",dims:"Extroversión · Intuitivo · Pensamiento · Calificador",wired:"Cómo está configurado el ENTJ",desc:"Franco, decidido y con un don natural para el liderazgo. Desarrollas y ejecutas planes complejos con una eficiencia que pocos igualan. Tienes poca tolerancia para la ineficiencia y altísimas expectativas de competencia.",strengths:["Liderazgo","Pensamiento estratégico","Decisión","Ambición","Visión"],careers:["CEO / Director/a","Emprendedor/a","Abogado/a","Consultor/a estratégico","General"]}
+};
+
+const answers={};
+let answered=0;
+
+function buildQuestions(){
+  const c=document.getElementById('questions');
+  questions.forEach((q,i)=>{
+    const d=document.createElement('div');
+    d.className='q-card';d.id='q'+i;
+    d.innerHTML=`<div class="q-num">Pregunta ${String(i+1).padStart(2,'0')} de 77</div><div class="q-text">${q.t}</div><div class="options"><button class="opt-btn" id="q${i}a" onclick="selectAnswer(${i},'a')">${q.a}</button><button class="opt-btn" id="q${i}b" onclick="selectAnswer(${i},'b')">${q.b}</button></div>`;
+    c.appendChild(d);
+  });
+}
+
+function selectAnswer(i,ch){
+  const was=answers[i];
+  answers[i]=ch;
+  if(was===undefined) answered++;
+  document.getElementById('q'+i).classList.add('answered');
+  document.getElementById('q'+i+'a').classList.toggle('selected',ch==='a');
+  document.getElementById('q'+i+'b').classList.toggle('selected',ch==='b');
+  updateProgress();
+}
+
+function updateProgress(){
+  const pct=Math.round(answered/77*100);
+  document.getElementById('progressBar').style.width=pct+'%';
+  document.getElementById('progressText').textContent=answered+' de 77 respondidas';
+  document.getElementById('submitBtn').disabled=answered<77;
+}
+
+function clarityLabel(pct){
+  if(pct>=90) return 'MUY CLARA';
+  if(pct>=70) return 'CLARA';
+  if(pct>=55) return 'MODERADA';
+  return 'LEVE';
+}
+
+function submitTest(){
+  if(Object.keys(answers).length<77){document.getElementById('warnMsg').style.display='block';return;}
+  document.getElementById('warnMsg').style.display='none';
+  const s={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  questions.forEach((q,i)=>{const v=answers[i]==='a'?q.va:q.vb;if(v)s[v]++;});
+  const type=(s.E>=s.I?'E':'I')+(s.S>=s.N?'S':'N')+(s.T>=s.F?'T':'F')+(s.J>=s.P?'J':'P');
+  showResults(type,s);
+}
+
+function showResults(type,s){
+  ['mainHeader','progressWrap','questions','submitArea'].forEach(id=>{document.getElementById(id).style.display='none';});
+  const r=document.getElementById('results');
+  r.style.display='block';
+  const p=typeProfiles[type]||typeProfiles['ESTJ'];
+  const tEI=s.E+s.I,tSN=s.S+s.N,tTF=s.T+s.F,tJP=s.J+s.P;
+  const ePct=tEI?Math.round(s.E/tEI*100):50;
+  const sPct=tSN?Math.round(s.S/tSN*100):50;
+  const tPct=tTF?Math.round(s.T/tTF*100):50;
+  const jPct=tJP?Math.round(s.J/tJP*100):50;
+  const iPct=100-ePct,nPct=100-sPct,fPct=100-tPct,ppPct=100-jPct;
+  const domEI=ePct>=50,domSN=sPct>=50,domTF=tPct>=50,domJP=jPct>=50;
+  const dimEx=[
+    {l:type[0],label:domEI?'Extroversión':'Introversión',txt:domEI?'Te energizas en compañía de otros y procesas ideas hablando y compartiendo.':'Te recargas en soledad y procesas ideas internamente antes de compartirlas.'},
+    {l:type[1],label:domSN?'Sensorial':'Intuitivo',txt:domSN?'Confías en datos concretos, detalles y experiencias probadas.':'Percibes patrones, posibilidades futuras y conexiones abstractas.'},
+    {l:type[2],label:domTF?'Pensamiento':'Sentimiento',txt:domTF?'Tomas decisiones con lógica y criterios objetivos e impersonales.':'Tomas decisiones considerando valores, personas y el contexto emocional.'},
+    {l:type[3],label:domJP?'Calificador':'Perceptivo',txt:domJP?'Prefieres estructura, planificación y llegar a conclusiones claras.':'Prefieres flexibilidad, espontaneidad y mantener las opciones abiertas.'}
+  ];
+
+  r.innerHTML=`
+    <div class="r-hero">
+      <div class="r-hero-icon">📋</div>
+      <div class="r-hero-supertitle">Tu tipo de personalidad jungiana</div>
+      <div class="r-hero-type">${type}</div>
+      <div class="r-hero-name">${p.name}</div>
+      <div class="r-hero-dims">${p.dims}</div>
+    </div>
+    <div class="r-meaning">
+      <div class="r-meaning-label">Qué significa esto</div>
+      <h3>${p.wired}</h3>
+      <p>${p.desc}</p>
+    </div>
+    <div class="r-two-col">
+      <div class="r-card">
+        <div class="r-card-title"><span>⚡</span> Fortalezas clave</div>
+        <div class="tags-wrap">${p.strengths.map(s=>`<span class="tag">${s}</span>`).join('')}</div>
+      </div>
+      <div class="r-card">
+        <div class="r-card-title"><span>🎯</span> Carreras frecuentes</div>
+        <div class="tags-wrap">${p.careers.map(c=>`<span class="tag">${c}</span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="r-scores">
+      <div class="r-scores-title">Tus puntuaciones de preferencia</div>
+      <div class="score-row">
+        <div class="score-labels">
+          <span class="score-label-left">E – Extroversión (${ePct}%)</span>
+          <span class="score-clarity">${clarityLabel(domEI?ePct:iPct)}</span>
+          <span class="score-label-right">I – Introversión (${iPct}%)</span>
+        </div>
+        <div class="score-bar-bg"><div class="score-bar-fill" style="width:${ePct}%"></div></div>
+      </div>
+      <div class="score-row">
+        <div class="score-labels">
+          <span class="score-label-left">S – Sensorial (${sPct}%)</span>
+          <span class="score-clarity">${clarityLabel(domSN?sPct:nPct)}</span>
+          <span class="score-label-right">N – Intuitivo (${nPct}%)</span>
+        </div>
+        <div class="score-bar-bg"><div class="score-bar-fill" style="width:${sPct}%"></div></div>
+      </div>
+      <div class="score-row">
+        <div class="score-labels">
+          <span class="score-label-left">T – Pensamiento (${tPct}%)</span>
+          <span class="score-clarity">${clarityLabel(domTF?tPct:fPct)}</span>
+          <span class="score-label-right">F – Sentimiento (${fPct}%)</span>
+        </div>
+        <div class="score-bar-bg"><div class="score-bar-fill" style="width:${tPct}%"></div></div>
+      </div>
+      <div class="score-row">
+        <div class="score-labels">
+          <span class="score-label-left">J – Calificador (${jPct}%)</span>
+          <span class="score-clarity">${clarityLabel(domJP?jPct:ppPct)}</span>
+          <span class="score-label-right">P – Perceptivo (${ppPct}%)</span>
+        </div>
+        <div class="score-bar-bg"><div class="score-bar-fill" style="width:${jPct}%"></div></div>
+      </div>
+    </div>
+    <div class="r-dims-explain">
+      <h3>Qué significa cada dimensión</h3>
+      ${dimEx.map(d=>`<div class="dim-exp-row"><div class="dim-exp-letter">${d.l}</div><div class="dim-exp-text"><strong>${d.label}:</strong> ${d.txt}</div></div>`).join('')}
+    </div>
+    <button class="restart-btn" onclick="restart()">↩ Volver a empezar</button>
+  `;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function restart(){
+  Object.keys(answers).forEach(k=>delete answers[k]);
+  answered=0;
+  ['mainHeader','progressWrap','questions','submitArea'].forEach(id=>{document.getElementById(id).style.display='block';});
+  document.getElementById('results').style.display='none';
+  document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('.q-card').forEach(c=>c.classList.remove('answered'));
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+buildQuestions();
+</script>
+</body>
+</html>
